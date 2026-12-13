@@ -2695,7 +2695,13 @@ fn read_frame(r: &mut impl Read) -> io::Result<Option<(u8, u32, Vec<u8>)>> {
 pub fn log(msg: &str) {
     let Some(dir) = std::env::var_os("LOCALAPPDATA").map(|d| std::path::PathBuf::from(d).join("Kiri")) else { return };
     let _ = std::fs::create_dir_all(&dir);
-    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("kiri-win.log")) {
+    let log_path = dir.join("kiri-win.log");
+    if let Ok(meta) = std::fs::metadata(&log_path)
+        && meta.len() >= 5 * 1024 * 1024
+    {
+        let _ = std::fs::rename(&log_path, dir.join("kiri-win.log.1"));
+    }
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&log_path) {
         // UTC to the millisecond, as the engine's /var/log/kiri.log writes
         // it, so a moment reads the same in both.
         let t = crate::daemon::time::rfc3339(std::time::SystemTime::now());

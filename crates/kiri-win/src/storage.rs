@@ -1071,7 +1071,7 @@ mod imp {
                 set_phase("switching", 0, 0);
                 // Switching to a fresh store on Kiri Linux: verify bundle before touching WSL.
                 let tar = crate::setup::verified("kiri-linux.tar.gz")?;
-                let _ = wsl_run(&[std::ffi::OsStr::new("--unregister"), std::ffi::OsStr::new(&distro)]);
+                // Kavach: never call `wsl --unregister` automatically before `--import` succeeds.
                 wsl_run(&[
                     std::ffi::OsStr::new("--import"),
                     std::ffi::OsStr::new(&distro),
@@ -1522,7 +1522,6 @@ mod imp {
 
         fn pick_alias_root(cp: u32) -> Option<PathBuf> {
             let candidates = [
-                windows_temp_dir(),
                 Some(crate::setup::dir()),
                 Some(std::env::temp_dir()),
             ];

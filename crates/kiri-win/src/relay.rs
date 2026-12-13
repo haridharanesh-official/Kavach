@@ -156,7 +156,7 @@ fn start(distro: Option<String>, kiri: String) -> io::Result<Arc<Relay>> {
         child: child_slot.clone(),
         distro,
         kiri,
-        host_enabled: AtomicBool::new(true),
+        host_enabled: AtomicBool::new(false),
         host_port: AtomicU16::new(0),
         allowed: Mutex::new(HashSet::new()),
         ports: Mutex::new(HashMap::new()),

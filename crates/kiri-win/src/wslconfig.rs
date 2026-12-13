@@ -332,7 +332,7 @@ fn save(body: &Value) -> io::Result<()> {
     if let Some(m) = body["memory_mib"].as_u64().filter(|&m| m >= 1024) {
         text = set(&text, "memory", &if m % 1024 == 0 { format!("{}GB", m / 1024) } else { format!("{m}MB") });
     }
-    std::fs::write(&p, text)
+    crate::storage::write_atomic(&p, text.as_bytes())
 }
 
 /// Reads (or saves, then reads) the CPUs, memory and WSL integration for Settings.

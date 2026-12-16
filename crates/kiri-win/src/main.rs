@@ -317,6 +317,19 @@ fn main() -> std::process::ExitCode {
         serve::log(&format!("window: {e}"));
         return std::process::ExitCode::FAILURE;
     }
+    // Kavach: reclaim WSL memory on clean exit when no containers are running,
+    // terminating only Kiri's dedicated distro (never `wsl --shutdown`).
+    if let Some(distro) = engine::distro() {
+        let has_running = client::get_quick("/containers/json")
+            .ok()
+            .and_then(|v| v.as_array().map(|a| !a.is_empty()))
+            .unwrap_or(false);
+        if !has_running {
+            let mut cmd = win::tool("wsl.exe");
+            std::os::windows::process::CommandExt::creation_flags(&mut cmd, 0x0800_0000);
+            let _ = cmd.args(["--terminate", &distro]).status();
+        }
+    }
     std::process::ExitCode::SUCCESS
 }
 

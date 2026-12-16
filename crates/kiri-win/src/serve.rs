@@ -2699,7 +2699,13 @@ pub fn log(msg: &str) {
     if let Ok(meta) = std::fs::metadata(&log_path)
         && meta.len() >= 5 * 1024 * 1024
     {
-        let _ = std::fs::rename(&log_path, dir.join("kiri-win.log.1"));
+        let mut idx = 1u32;
+        let mut archive = dir.join(format!("kiri-win.log.{idx}"));
+        while archive.exists() {
+            idx += 1;
+            archive = dir.join(format!("kiri-win.log.{idx}"));
+        }
+        let _ = std::fs::rename(&log_path, archive);
     }
     if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&log_path) {
         // UTC to the millisecond, as the engine's /var/log/kiri.log writes

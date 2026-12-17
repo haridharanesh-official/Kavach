@@ -480,6 +480,10 @@ impl Ui {
             if let Some(c) = &self.controller {
                 let _ = c.SetIsVisible(false);
             }
+            if let Some(w3) = self.webview.as_ref().and_then(|w| w.cast::<webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2_3>().ok()) {
+                let handler = webview2_com::TrySuspendCompletedHandler::create(Box::new(|_, _| Ok(())));
+                let _ = w3.TrySuspend(&handler);
+            }
         }
         self.pending.clear();
         EVAL_QUEUE.lock().unwrap_or_else(PoisonError::into_inner).clear();
